@@ -1,4 +1,4 @@
-# K-water Safety Accident Prevention Consulting Agent
+# Rist Detection Agent Building
 
 **Team Axiom | Version 1 (`v1.0.0`)**
 
