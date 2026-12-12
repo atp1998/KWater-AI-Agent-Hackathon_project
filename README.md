@@ -12,7 +12,6 @@ The system combines a fine-tuned vision-language model with deterministic Python
 
 | Item | Version 1 |
 |---|---|
-| Team | Axiom |
 | Base model | Qwen/Qwen2.5-VL-3B-Instruct |
 | Training | 4-bit QLoRA, one epoch |
 | Deployment | LoRA merged into unquantized FP16 base model |
