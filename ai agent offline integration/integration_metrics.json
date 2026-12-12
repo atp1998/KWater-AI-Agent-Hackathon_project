@@ -1,0 +1,10 @@
+{
+  "n": 5,
+  "valid": 5,
+  "failed_ids": [],
+  "seconds_per_image": 9.298706164800024,
+  "elapsed": 46.498416903999896,
+  "status_accuracy": 0.8,
+  "exact_match": 0.4,
+  "hazard_micro_f1": 0.5
+}
