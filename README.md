@@ -14,7 +14,7 @@ in the GitHub Release.
 
 ## 1. Project overview
 
-An offline multimodal AI agent developed for the K-water AI Hackathon. Given a photograph of an industrial worksite, the system identifies visible safety hazards, describes supporting visual evidence, proposes preventive measures, calculates risk levels and returns a structured Korean-language safety report.
+Given a photograph of an industrial worksite, the system identifies visible safety hazards, describes supporting visual evidence, proposes preventive measures, calculates risk levels and returns a structured Korean-language safety report.
 
 The system combines a fine-tuned vision-language model with deterministic Python tools rather than relying on an LLM alone to produce the final competition schema. It requires no external inference API or network retrieval during deployment.
 
