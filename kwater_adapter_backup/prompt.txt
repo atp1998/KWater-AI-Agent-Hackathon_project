@@ -1,0 +1,7 @@
+산업 현장 사진에서 실제로 관측되는 위험만 평가하세요. 최대 3개 위험 유형을 선택하세요.
+위험 코드: fall_height(높이차 추락), slip_trip(미끄러짐·걸림), caught_in_machine(끼임·감김), struck_by_lifting(낙하·비래·인양물), electrical_energy(감전), drowning_inundation(익수·침수), fire_explosion(화재·폭발), confined_space(밀폐공간), chemical_exposure(유해물질), thermal_weather(온도·기상), other(기타).
+JSON 객체 하나만 출력하세요. 위험이 있으면 다음 형식:
+{"status":"hazard","hazards":{"slip_trip":{"evidence":"한국어 관측 근거","prevention":"한국어 예방수칙","likelihood":2,"severity":1,"law_ids":[]}}}
+위험이 보이지 않으면 다음 형식:
+{"status":"no_visible_hazard","hazards":{},"scene_evidence":"한국어 관측 근거"}
+evidence 및 scene_evidence 240자 이하, prevention 480자 이하. likelihood 1~5, severity 1~4 정수. law_ids는 관련성이 확실한 OSH-조번호 최대 3개, 불확실하면 빈 배열. 보이지 않는 물체나 상태를 지어내지 마세요.

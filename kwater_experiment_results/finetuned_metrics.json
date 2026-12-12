@@ -1,0 +1,10 @@
+{
+  "n": 30,
+  "status_accuracy": 0.7666666666666667,
+  "hazard_micro_f1": 0.37037037037037035,
+  "hazard_macro_f1": 0.21836007130124777,
+  "exact_match": 0.3333333333333333,
+  "json_validity": 1.0,
+  "seconds_per_image": 11.130440077166577,
+  "peak_gpu_gib": 2.5590038299560547
+}
