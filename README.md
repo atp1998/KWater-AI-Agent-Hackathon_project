@@ -4,6 +4,19 @@
 
 ![Version](https://img.shields.io/badge/version-1.0.0-blue) ![Model](https://img.shields.io/badge/model-Qwen2.5--VL--3B-blue) ![Training](https://img.shields.io/badge/training-QLoRA-orange) ![Deployment](https://img.shields.io/badge/deployment-FP16-green) ![Validation](https://img.shields.io/badge/sample%20validity-10%2F10-green)
 
+## Model Download
+
+The Version 1 submission archive is available
+in the GitHub Release.
+
+[Download Version 1 (v1.00)](https://github.com/atp1998/KWater-AI-Agent-Hackathon_project/releases/tag/v1.00)
+
+Download all five archive parts and the SHA256
+checksum file.
+
+Follow the reconstruction and verification
+instructions provided on the release page.
+
 ## 1. Project overview
 
 An offline multimodal AI agent developed for the K-water AI Hackathon. Given a photograph of an industrial worksite, the system identifies visible safety hazards, describes supporting visual evidence, proposes preventive measures, calculates risk levels and returns a structured Korean-language safety report.
