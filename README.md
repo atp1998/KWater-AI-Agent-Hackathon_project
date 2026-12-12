@@ -191,16 +191,6 @@ The training collator masks input and instruction tokens with `-100`, so loss is
 
 A fresh unquantized FP16 base model was loaded, the trained adapter attached, and the LoRA update merged with `merge_and_unload(safe_merge=True)`. The saved result includes model weights and processor/tokenizer files.
 
-```mermaid
-%%{init: {"flowchart": {"htmlLabels": false, "useMaxWidth": true, "nodeSpacing": 35, "rankSpacing": 45}}}%%
-flowchart TD
-    A["Original unquantized FP16<br/>base"] --> C["PEFT adapter merge"]
-    B["Trained LoRA adapter"] --> C
-    C --> D["Standalone merged FP16<br/>weights"]
-    D --> E["Save safetensors shards<br/>and processor"]
-    E --> F["Load directly with<br/>Transformers"]
-    F --> G["Offline inference on one<br/>GPU"]
-```
 
 The final runtime does not explicitly import PEFT or bitsandbytes. Generation uses greedy decoding (`do_sample=False`), SDPA attention and KV caching. The FP16 model was chosen because it substantially reduced inference time on the measured Tesla T4 workload while maintaining output validity. Merging into an unquantized base changes numerical behavior relative to NF4 inference; equivalent prediction accuracy has not been established.
 
