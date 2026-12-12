@@ -52,7 +52,6 @@ flowchart TD
     P --> Q["Validate<br/>JSON output"]
     Q --> R["Prepare code<br/>and metadata"]
     R --> S["Create<br/>submission.zip"]
-    S --> T["Competition<br/>submission"]
 ```
 
 ## 3. Dataset and preparation
@@ -97,24 +96,30 @@ Images are converted to RGB with EXIF orientation correction. The Qwen processor
 Qwen2.5-VL-3B-Instruct is used as the multimodal backbone. The diagram below represents the conceptual architecture and Version 1 adaptation, not an exact layer-by-layer model specification.
 
 ```mermaid
-%%{init: {"flowchart": {"htmlLabels": false, "useMaxWidth": true, "nodeSpacing": 35, "rankSpacing": 45}}}%%
+%%{init: {"flowchart": {"htmlLabels": false, "useMaxWidth": true, "nodeSpacing": 40, "rankSpacing": 50}}}%%
 flowchart TD
-    A["Worksite image"] --> B["Qwen image processor"]
-    B --> C["Frozen vision encoder"]
-    C --> D["Visual feature merger"]
-    E["Safety analysis<br/>instruction"] --> F["Text tokenizer and chat<br/>template"]
-    D --> G["Multimodal token sequence"]
+    A["Worksite<br/>image"] --> B["Qwen image<br/>processor"]
+    B --> C["Frozen vision<br/>encoder"]
+    C --> D["Visual feature<br/>merger"]
+
+    E["Safety analysis<br/>instruction"] --> F["Tokenizer and<br/>chat template"]
+
+    D --> G["Multimodal<br/>tokens"]
     F --> G
-    G --> H["Qwen causal language<br/>transformer"]
-    subgraph L["Language attention<br/>adaptation during<br/>training"]
-        I["Frozen NF4 base<br/>projections"]
-        J["Trainable LoRA adapters:<br/>rank 8"]
-        I --> K["Combined attention<br/>projections"]
+
+    G --> H["Qwen causal<br/>language model"]
+
+    subgraph L["Training-time attention adaptation"]
+        I["Frozen NF4<br/>base layers"]
+        J["Trainable LoRA<br/>adapters<br/>rank 8"]
+        I --> K["Combined<br/>attention"]
         J --> K
     end
-    L -. adapted attention .-> H
-    H --> M["Autoregressive JSON token<br/>generation"]
-    M --> N["Hazards and Korean safety<br/>recommendations"]
+
+    L -.-> H
+
+    H --> M["JSON token<br/>generation"]
+    M --> N["Hazard labels<br/>and Korean safety<br/>guidance"]
 ```
 
 The image supplies visual context, while the instruction specifies the safety analysis task and required output format. Language attention projections receive LoRA adapters; the vision encoder and original base weights remain frozen during fine-tuning.
