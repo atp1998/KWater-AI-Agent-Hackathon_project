@@ -370,7 +370,6 @@ Input directory: `manifest.jsonl` and `images/<image_id>.jpg`. Output: `submissi
 
 - [Pinned Qwen2.5-VL-3B-Instruct revision](https://huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct/tree/66285546d2b821cf421d4f5eb2576359d3770cd3)
 - [QLoRA paper](https://arxiv.org/abs/2305.14314)
-- [K-water Hackathon](https://hackathon.imaginationgroup.co.kr/kwater/#main)
 - Local project records: `run_config.json`, `adapter_config.json`, `training_log.json`, `comparison.csv`, `baseline_metrics.json`, `finetuned_metrics.json`, `integration_metrics.json`, training notebook and standalone execution logs.
 
 The submitted asset declaration identifies the pinned base model as subject to the Qwen RESEARCH LICENSE AGREEMENT (2024-09-19). Retain its original `LICENSE` and `Notice`, verify the exact revision's terms and competition eligibility, and share weights only where authorized. The organizer's training photos and labels are restricted to hackathon training/validation; do not publish or redistribute them outside the permitted scope. Preserve the organizer's required photo attributions in authorized project documentation. Use a private repository and remove credentials, restricted annotations, embedded images and sensitive notebook outputs before sharing.
