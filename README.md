@@ -17,9 +17,7 @@ The system combines a fine-tuned vision-language model with deterministic Python
 | Training | 4-bit QLoRA, one epoch |
 | Deployment | LoRA merged into unquantized FP16 base model |
 | Random seed | 42 |
-| Submitted | 2026-12-12 02:07 KST |
 | Submission archive | `submission.zip`, approximately 7.00 GiB |
-| Competition result | Not recorded in this README; update when confirmed |
 
 ## 2. End-to-end development workflow
 
@@ -28,8 +26,8 @@ The system combines a fine-tuned vision-language model with deterministic Python
 flowchart TD
     A["Official training<br/>dataset: 1045 images"] --> B["Inspect labels and hazard<br/>distribution"]
     B --> C["Multilabel stratified<br/>split"]
-    C --> D["Training: 839 images"]
-    C --> E["Validation: 206 images"]
+    C --> D["Training Images"]
+    C --> E["Validation Images"]
     E --> F["Fixed evaluation subset:<br/>30 images"]
     F --> G["Pretrained NF4 baseline<br/>evaluation"]
     D --> H["Image and prompt<br/>preprocessing"]
