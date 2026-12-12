@@ -17,34 +17,38 @@ The system combines a fine-tuned vision-language model with deterministic Python
 | Training | 4-bit QLoRA, one epoch |
 | Deployment | LoRA merged into unquantized FP16 base model |
 | Random seed | 42 |
+| Submitted | 2026-12-12 02:07 KST |
+| Submission archive | `submission.zip`, approximately 7.00 GiB |
+| Competition result | Not recorded in this README; update when confirmed |
 
 ## 2. End-to-end development workflow
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false, "useMaxWidth": true, "nodeSpacing": 35, "rankSpacing": 45}}}%%
 flowchart TD
-    A[Official training dataset: 1045 images] --> B[Inspect labels and hazard distribution]
-    B --> C[Multilabel stratified split]
-    C --> D[Training: 839 images]
-    C --> E[Validation: 206 images]
-    E --> F[Fixed evaluation subset: 30 images]
-    F --> G[Pretrained NF4 baseline evaluation]
-    D --> H[Image and prompt preprocessing]
-    H --> I[QLoRA supervised fine-tuning]
-    I --> J[Save LoRA adapter and configuration]
-    J --> K[Fine-tuned NF4 evaluation]
+    A["Official training<br/>dataset: 1045 images"] --> B["Inspect labels and hazard<br/>distribution"]
+    B --> C["Multilabel stratified<br/>split"]
+    C --> D["Training: 839 images"]
+    C --> E["Validation: 206 images"]
+    E --> F["Fixed evaluation subset:<br/>30 images"]
+    F --> G["Pretrained NF4 baseline<br/>evaluation"]
+    D --> H["Image and prompt<br/>preprocessing"]
+    H --> I["QLoRA supervised<br/>fine-tuning"]
+    I --> J["Save LoRA adapter and<br/>configuration"]
+    J --> K["Fine-tuned NF4 evaluation"]
     F --> K
-    G --> L[Compare baseline and fine-tuned results]
+    G --> L["Compare baseline and<br/>fine-tuned results"]
     K --> L
-    D --> M[Build hazard-to-law ID mapping]
-    J --> N[Merge adapter into original FP16 base]
-    M --> O[Integrate deterministic agent tools]
+    D --> M["Build hazard-to-law ID<br/>mapping"]
+    J --> N["Merge adapter into<br/>original FP16 base"]
+    M --> O["Integrate deterministic<br/>agent tools"]
     N --> O
-    O --> P[Benchmark on 10 official sample images]
-    P --> Q[Fresh-process standalone execution]
-    Q --> R[Official output schema validation]
-    R --> S[Package code, model and metadata]
-    S --> T[submission.zip]
-    T --> U[Competition server evaluation]
+    O --> P["Benchmark on 10 official<br/>sample images"]
+    P --> Q["Fresh-process standalone<br/>execution"]
+    Q --> R["Official output schema<br/>validation"]
+    R --> S["Package code, model and<br/>metadata"]
+    S --> T["submission.zip"]
+    T --> U["Competition server<br/>evaluation"]
 ```
 
 ## 3. Dataset and preparation
@@ -89,23 +93,24 @@ Images are converted to RGB with EXIF orientation correction. The Qwen processor
 Qwen2.5-VL-3B-Instruct is used as the multimodal backbone. The diagram below represents the conceptual architecture and Version 1 adaptation, not an exact layer-by-layer model specification.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false, "useMaxWidth": true, "nodeSpacing": 35, "rankSpacing": 45}}}%%
 flowchart TD
-    A[Worksite image] --> B[Qwen image processor]
-    B --> C[Frozen vision encoder]
-    C --> D[Visual feature merger]
-    E[Safety analysis instruction] --> F[Text tokenizer and chat template]
-    D --> G[Multimodal token sequence]
+    A["Worksite image"] --> B["Qwen image processor"]
+    B --> C["Frozen vision encoder"]
+    C --> D["Visual feature merger"]
+    E["Safety analysis<br/>instruction"] --> F["Text tokenizer and chat<br/>template"]
+    D --> G["Multimodal token sequence"]
     F --> G
-    G --> H[Qwen causal language transformer]
-    subgraph L[Language attention adaptation during training]
-        I[Frozen NF4 base projections]
-        J[Trainable LoRA adapters: rank 8]
-        I --> K[Combined attention projections]
+    G --> H["Qwen causal language<br/>transformer"]
+    subgraph L["Language attention<br/>adaptation during<br/>training"]
+        I["Frozen NF4 base<br/>projections"]
+        J["Trainable LoRA adapters:<br/>rank 8"]
+        I --> K["Combined attention<br/>projections"]
         J --> K
     end
     L -. adapted attention .-> H
-    H --> M[Autoregressive JSON token generation]
-    M --> N[Hazards and Korean safety recommendations]
+    H --> M["Autoregressive JSON token<br/>generation"]
+    M --> N["Hazards and Korean safety<br/>recommendations"]
 ```
 
 The image supplies visual context, while the instruction specifies the safety analysis task and required output format. Language attention projections receive LoRA adapters; the vision encoder and original base weights remain frozen during fine-tuning.
@@ -114,6 +119,28 @@ The image supplies visual context, while the instruction specifies the safety an
 
 QLoRA reduces training memory by representing the frozen pretrained weights in 4-bit NormalFloat (NF4) while learning small low-rank updates. For a targeted linear projection, the conceptual update is:
 
+$$
+W_{\mathrm{adapted}} = W_0 + \frac{\alpha}{r}BA
+$$
+
+where the original weight is frozen, $A$ and $B$ are learned low-rank matrices, $r=8$, and $\alpha=16$. During quantized training the base projection uses the quantized representation of the original weight.
+
+```mermaid
+%%{init: {"flowchart": {"htmlLabels": false, "useMaxWidth": true, "nodeSpacing": 35, "rankSpacing": 45}}}%%
+flowchart TD
+    A["Pretrained base model"] --> B["4-bit NF4 loading"]
+    B --> C["Frozen base weights"]
+    D["Rank-8 LoRA matrices"] --> E["Adapted language<br/>attention"]
+    C --> E
+    F["Image and instruction"] --> G["Forward pass"]
+    E --> G
+    G --> H["Assistant JSON prediction"]
+    I["Ground-truth JSON"] --> J["Masked causal LM loss"]
+    H --> J
+    J --> K["Backpropagation"]
+    K -->|Update adapters only| D
+    D --> L["Save LoRA adapter"]
+```
 
 The training collator masks input and instruction tokens with `-100`, so loss is computed on assistant completion tokens rather than the prompt. Gradient checkpointing reduces training memory.
 
@@ -150,13 +177,14 @@ The training collator masks input and instruction tokens with `-100`, so loss is
 A fresh unquantized FP16 base model was loaded, the trained adapter attached, and the LoRA update merged with `merge_and_unload(safe_merge=True)`. The saved result includes model weights and processor/tokenizer files.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false, "useMaxWidth": true, "nodeSpacing": 35, "rankSpacing": 45}}}%%
 flowchart TD
-    A[Original unquantized FP16 base] --> C[PEFT adapter merge]
-    B[Trained LoRA adapter] --> C
-    C --> D[Standalone merged FP16 weights]
-    D --> E[Save safetensors shards and processor]
-    E --> F[Load directly with Transformers]
-    F --> G[Offline inference on one GPU]
+    A["Original unquantized FP16<br/>base"] --> C["PEFT adapter merge"]
+    B["Trained LoRA adapter"] --> C
+    C --> D["Standalone merged FP16<br/>weights"]
+    D --> E["Save safetensors shards<br/>and processor"]
+    E --> F["Load directly with<br/>Transformers"]
+    F --> G["Offline inference on one<br/>GPU"]
 ```
 
 The final runtime does not explicitly import PEFT or bitsandbytes. Generation uses greedy decoding (`do_sample=False`), SDPA attention and KV caching. The FP16 model was chosen because it substantially reduced inference time on the measured Tesla T4 workload while maintaining output validity. Merging into an unquantized base changes numerical behavior relative to NF4 inference; equivalent prediction accuracy has not been established.
@@ -164,23 +192,24 @@ The final runtime does not explicitly import PEFT or bitsandbytes. Generation us
 ## 5. AI agent and inference architecture
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false, "useMaxWidth": true, "nodeSpacing": 35, "rankSpacing": 45}}}%%
 flowchart TD
-    A[Input manifest and worksite images] --> B[Read image ID and preprocess image]
-    B --> C[Merged FP16 Qwen VLM and safety prompt]
-    C --> D[Generate simplified JSON]
-    D --> E[Strict JSON parsing]
-    E --> F{Hazard status}
-    F -->|Hazard| G[Check hazard codes and evidence]
-    F -->|No visible hazard| H[Check scene evidence]
-    G --> I[Calculate risk scores and grades]
-    I --> J[Filter model-suggested legal IDs]
-    K[Training-derived hazard-to-law mapping] --> J
-    J --> L[Construct official report schema]
+    A["Input manifest and<br/>worksite images"] --> B["Read image ID and<br/>preprocess image"]
+    B --> C["Merged FP16 Qwen VLM and<br/>safety prompt"]
+    C --> D["Generate simplified JSON"]
+    D --> E["Strict JSON parsing"]
+    E --> F{"Hazard status"}
+    F -->|Hazard| G["Check hazard codes and<br/>evidence"]
+    F -->|No visible hazard| H["Check scene evidence"]
+    G --> I["Calculate risk scores and<br/>grades"]
+    I --> J["Filter model-suggested<br/>legal IDs"]
+    K["Training-derived<br/>hazard-to-law mapping"] --> J
+    J --> L["Construct official report<br/>schema"]
     H --> L
-    L --> M{Schema validation}
-    M -->|Valid| N[Append UTF-8 JSONL record]
-    M -->|Invalid| O[Log failure and continue]
-    N --> P[submission.jsonl]
+    L --> M{"Schema validation"}
+    M -->|Valid| N["Append UTF-8 JSONL record"]
+    M -->|Invalid| O["Log failure and continue"]
+    N --> P["submission.jsonl"]
 ```
 
 | Tool | Responsibility |
@@ -324,10 +353,33 @@ python main.py --input-dir /path/to/input --output-dir /path/to/output
 
 Input directory: `manifest.jsonl` and `images/<image_id>.jpg`. Output: `submission.jsonl` only. Use an empty output directory. The model and all supporting runtime files must be present locally. Do not substitute the earlier NF4 loader for the final merged-model loader.
 
+## 9. Version control and team collaboration
+
+| Item | Location / status |
+|---|---|
+| Recommended Git branch | `version-1` |
+| Recommended release tag | `v1.0.0` |
+| Exact submission ZIP | [Add restricted team storage link] |
+| SHA-256 | [Insert checksum of submitted ZIP] |
+| LoRA adapter backup | [Add restricted team storage link if permitted] |
+| Public score / execution status | [Update from competition results] |
+| Private score | [Update when available] |
+
 Create `version-2` from the preserved Version 1 snapshot when making improvements. Keep each submitted ZIP and its checksum unchanged, and record new model configuration, results and release tags separately.
 
+## 10. Limitations and future improvements
 
-## 9. Sources, licensing and reproducibility
+- Evaluate the final merged FP16 model on the same labeled 30-image subset and the full held-out validation split before claiming accuracy preservation.
+- Improve recognition of rare hazard categories, multi-hazard scenes and visual evidence grounding.
+- Evaluate legal-reference precision and prevention quality separately from JSON validity.
+- Add robust handling of invalid model generations; the current runner logs failed images and may omit their output lines.
+- Investigate visually duplicated scenes and potential data leakage beyond distinct sample IDs.
+- Verify full organizer Docker compatibility and archive checks; only basic ZIP checks, standalone Kaggle execution and official sample-output validation have been confirmed here.
+- Record actual competition scores and error codes when available.
+
+This is a research competition prototype, not a certified occupational safety assessment tool. Absence of a visible hazard in a photograph does not guarantee a safe worksite.
+
+## 11. Sources, licensing and reproducibility
 
 - [Pinned Qwen2.5-VL-3B-Instruct revision](https://huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct/tree/66285546d2b821cf421d4f5eb2576359d3770cd3)
 - [QLoRA paper](https://arxiv.org/abs/2305.14314)
@@ -335,4 +387,3 @@ Create `version-2` from the preserved Version 1 snapshot when making improvement
 - Local project records: `run_config.json`, `adapter_config.json`, `training_log.json`, `comparison.csv`, `baseline_metrics.json`, `finetuned_metrics.json`, `integration_metrics.json`, training notebook and standalone execution logs.
 
 The submitted asset declaration identifies the pinned base model as subject to the Qwen RESEARCH LICENSE AGREEMENT (2024-09-19). Retain its original `LICENSE` and `Notice`, verify the exact revision's terms and competition eligibility, and share weights only where authorized. The organizer's training photos and labels are restricted to hackathon training/validation; do not publish or redistribute them outside the permitted scope. Preserve the organizer's required photo attributions in authorized project documentation. Use a private repository and remove credentials, restricted annotations, embedded images and sensitive notebook outputs before sharing.
-
