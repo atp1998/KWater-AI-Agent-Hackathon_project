@@ -11,11 +11,6 @@ in the GitHub Release.
 
 [Download Version 1 (v1.00)](https://github.com/atp1998/KWater-AI-Agent-Hackathon_project/releases/tag/v1.00)
 
-Download all five archive parts and the SHA256
-checksum file.
-
-Follow the reconstruction and verification
-instructions provided on the release page.
 
 ## 1. Project overview
 
