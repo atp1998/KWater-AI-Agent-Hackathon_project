@@ -128,27 +128,26 @@ The image supplies visual context, while the instruction specifies the safety an
 
 QLoRA reduces training memory by representing the frozen pretrained weights in 4-bit NormalFloat (NF4) while learning small low-rank updates. For a targeted linear projection, the conceptual update is:
 
-$$
-W_{\mathrm{adapted}} = W_0 + \frac{\alpha}{r}BA
-$$
-
-where the original weight is frozen, $A$ and $B$ are learned low-rank matrices, $r=8$, and $\alpha=16$. During quantized training the base projection uses the quantized representation of the original weight.
-
 ```mermaid
-%%{init: {"flowchart": {"htmlLabels": false, "useMaxWidth": true, "nodeSpacing": 35, "rankSpacing": 45}}}%%
+%%{init: {"flowchart": {"htmlLabels": false, "useMaxWidth": true, "nodeSpacing": 40, "rankSpacing": 50}}}%%
 flowchart TD
-    A["Pretrained base model"] --> B["4-bit NF4 loading"]
-    B --> C["Frozen base weights"]
-    D["Rank-8 LoRA matrices"] --> E["Adapted language<br/>attention"]
+    A["Pretrained<br/>base model"] --> B["4-bit NF4<br/>loading"]
+    B --> C["Frozen<br/>base weights"]
+
+    D["LoRA matrices<br/>rank 8"] --> E["Adapted<br/>attention"]
     C --> E
-    F["Image and instruction"] --> G["Forward pass"]
+
+    F["Image and<br/>instruction"] --> G["Forward<br/>pass"]
     E --> G
-    G --> H["Assistant JSON prediction"]
-    I["Ground-truth JSON"] --> J["Masked causal LM loss"]
+
+    G --> H["Predicted<br/>JSON"]
+    I["Ground-truth<br/>JSON"] --> J["Masked causal<br/>LM loss"]
     H --> J
+
     J --> K["Backpropagation"]
-    K -->|Update adapters only| D
-    D --> L["Save LoRA adapter"]
+    K -->|LoRA only| D
+
+    D --> L["Save trained<br/>LoRA adapter"]
 ```
 
 The training collator masks input and instruction tokens with `-100`, so loss is computed on assistant completion tokens rather than the prompt. Gradient checkpointing reduces training memory.
@@ -201,23 +200,32 @@ The final runtime does not explicitly import PEFT or bitsandbytes. Generation us
 ## 5. AI agent and inference architecture
 
 ```mermaid
-%%{init: {"flowchart": {"htmlLabels": false, "useMaxWidth": true, "nodeSpacing": 35, "rankSpacing": 45}}}%%
+%%{init: {"flowchart": {"htmlLabels": false, "useMaxWidth": true, "nodeSpacing": 40, "rankSpacing": 50}}}%%
 flowchart TD
-    A["Input manifest and<br/>worksite images"] --> B["Read image ID and<br/>preprocess image"]
-    B --> C["Merged FP16 Qwen VLM and<br/>safety prompt"]
-    C --> D["Generate simplified JSON"]
-    D --> E["Strict JSON parsing"]
-    E --> F{"Hazard status"}
-    F -->|Hazard| G["Check hazard codes and<br/>evidence"]
-    F -->|No visible hazard| H["Check scene evidence"]
-    G --> I["Calculate risk scores and<br/>grades"]
-    I --> J["Filter model-suggested<br/>legal IDs"]
-    K["Training-derived<br/>hazard-to-law mapping"] --> J
-    J --> L["Construct official report<br/>schema"]
+    A["Input manifest<br/>and images"] --> B["Read image ID<br/>and preprocess"]
+
+    B --> C["Merged FP16<br/>Qwen VLM<br/>+ safety prompt"]
+    C --> D["Generate<br/>simple JSON"]
+    D --> E["Strict JSON<br/>parsing"]
+
+    E --> F{"Hazard<br/>status"}
+
+    F -->|Hazard| G["Check hazard<br/>codes and<br/>evidence"]
+    F -->|No hazard| H["Check scene<br/>evidence"]
+
+    G --> I["Calculate<br/>risk scores<br/>and grades"]
+    I --> J["Filter legal<br/>reference IDs"]
+
+    K["Hazard-to-law<br/>mapping from<br/>training data"] --> J
+
+    J --> L["Build official<br/>JSON report"]
     H --> L
-    L --> M{"Schema validation"}
-    M -->|Valid| N["Append UTF-8 JSONL record"]
-    M -->|Invalid| O["Log failure and continue"]
+
+    L --> M{"Schema<br/>validation"}
+
+    M -->|Valid| N["Append UTF-8<br/>JSONL record"]
+    M -->|Invalid| O["Log error<br/>and continue"]
+
     N --> P["submission.jsonl"]
 ```
 
@@ -348,8 +356,6 @@ submission.zip
     └── tokenizer and processor files
 ```
 
-The GitHub project README (this document) is separate from the original README embedded in the submitted ZIP. Preserve the submitted archive unchanged for reproducibility.
-
 ## 8. Run locally
 
 With the extracted deployment directory, a compatible Python/PyTorch/Transformers environment and CUDA GPU, use:
@@ -362,33 +368,8 @@ python main.py --input-dir /path/to/input --output-dir /path/to/output
 
 Input directory: `manifest.jsonl` and `images/<image_id>.jpg`. Output: `submission.jsonl` only. Use an empty output directory. The model and all supporting runtime files must be present locally. Do not substitute the earlier NF4 loader for the final merged-model loader.
 
-## 9. Version control and team collaboration
 
-| Item | Location / status |
-|---|---|
-| Recommended Git branch | `version-1` |
-| Recommended release tag | `v1.0.0` |
-| Exact submission ZIP | [Add restricted team storage link] |
-| SHA-256 | [Insert checksum of submitted ZIP] |
-| LoRA adapter backup | [Add restricted team storage link if permitted] |
-| Public score / execution status | [Update from competition results] |
-| Private score | [Update when available] |
-
-Create `version-2` from the preserved Version 1 snapshot when making improvements. Keep each submitted ZIP and its checksum unchanged, and record new model configuration, results and release tags separately.
-
-## 10. Limitations and future improvements
-
-- Evaluate the final merged FP16 model on the same labeled 30-image subset and the full held-out validation split before claiming accuracy preservation.
-- Improve recognition of rare hazard categories, multi-hazard scenes and visual evidence grounding.
-- Evaluate legal-reference precision and prevention quality separately from JSON validity.
-- Add robust handling of invalid model generations; the current runner logs failed images and may omit their output lines.
-- Investigate visually duplicated scenes and potential data leakage beyond distinct sample IDs.
-- Verify full organizer Docker compatibility and archive checks; only basic ZIP checks, standalone Kaggle execution and official sample-output validation have been confirmed here.
-- Record actual competition scores and error codes when available.
-
-This is a research competition prototype, not a certified occupational safety assessment tool. Absence of a visible hazard in a photograph does not guarantee a safe worksite.
-
-## 11. Sources, licensing and reproducibility
+## 9. Sources, licensing and reproducibility
 
 - [Pinned Qwen2.5-VL-3B-Instruct revision](https://huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct/tree/66285546d2b821cf421d4f5eb2576359d3770cd3)
 - [QLoRA paper](https://arxiv.org/abs/2305.14314)
