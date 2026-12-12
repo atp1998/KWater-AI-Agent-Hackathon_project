@@ -28,25 +28,22 @@ flowchart TD
     B --> C["Multilabel stratified<br/>split"]
     C --> D["Training Images"]
     C --> E["Validation Images"]
-    E --> F["Fixed evaluation subset:<br/>30 images"]
+    E --> F["Fixed evaluation<br/>30 images"]
     F --> G["Pretrained NF4 baseline<br/>evaluation"]
-    D --> H["Image and prompt<br/>preprocessing"]
-    H --> I["QLoRA supervised<br/>fine-tuning"]
-    I --> J["Save LoRA adapter and<br/>configuration"]
-    J --> K["Fine-tuned NF4 evaluation"]
+    D --> H["Image, prompt<br/>preprocessing"]
+    H --> I["QLoRA <br/>fine-tuning"]
+    I --> J["Save LoRAadapter and<br/>configuration"]
+    J --> K["Fine-tuned <br/>evaluation"]
     F --> K
-    G --> L["Compare baseline and<br/>fine-tuned results"]
+    G --> L["Compare baseline <br/>fine-tuned results"]
     K --> L
-    D --> M["Build hazard-to-law ID<br/>mapping"]
-    J --> N["Merge adapter into<br/>original FP16 base"]
-    M --> O["Integrate deterministic<br/>agent tools"]
+    D --> M["Build hazard ID<br/>mapping"]
+    J --> N["Merge adapter <br/>(original FP16 base)"]
+    M --> O["Integrate <br/>agent tools"]
     N --> O
-    O --> P["Benchmark on 10 official<br/>sample images"]
-    P --> Q["Fresh-process standalone<br/>execution"]
-    Q --> R["Official output schema<br/>validation"]
-    R --> S["Package code, model and<br/>metadata"]
+    O --> P["Benchmark on official<br/> images"]
+    R --> S["Package code, <br/>metadata"]
     S --> T["submission.zip"]
-    T --> U["Competition server<br/>evaluation"]
 ```
 
 ## 3. Dataset and preparation
