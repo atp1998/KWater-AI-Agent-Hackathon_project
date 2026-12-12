@@ -20,30 +20,39 @@ The system combines a fine-tuned vision-language model with deterministic Python
 | Submission archive | `submission.zip`, approximately 7.00 GiB |
 
 ## 2. End-to-end development workflow
-
 ```mermaid
-%%{init: {"flowchart": {"htmlLabels": false, "useMaxWidth": true, "nodeSpacing": 35, "rankSpacing": 45}}}%%
+%%{init: {"flowchart": {"htmlLabels": false, "useMaxWidth": true, "nodeSpacing": 40, "rankSpacing": 50}}}%%
 flowchart TD
-    A["Official training<br/>dataset: 1045 images"] --> B["Inspect labels and hazard<br/>distribution"]
-    B --> C["Multilabel stratified<br/>split"]
-    C --> D["Training Images"]
-    C --> E["Validation Images"]
-    E --> F["Fixed evaluation<br/>30 images"]
-    F --> G["Pretrained NF4 baseline<br/>evaluation"]
-    D --> H["Image, prompt<br/>preprocessing"]
-    H --> I["QLoRA <br/>fine-tuning"]
-    I --> J["Save LoRAadapter and<br/>configuration"]
-    J --> K["Fine-tuned <br/>evaluation"]
-    F --> K
-    G --> L["Compare baseline <br/>fine-tuned results"]
+    A["Training<br/>data<br/>1045 images"] --> B["Check labels<br/>and hazards"]
+    B --> C["Stratified<br/>split"]
+
+    C --> D["Training set<br/>839 images"]
+    C --> E["Validation set<br/>206 images"]
+
+    E --> F["Evaluation set<br/>30 images"]
+    F --> G["Baseline<br/>NF4 evaluation"]
+
+    D --> H["Image and<br/>prompt<br/>preprocessing"]
+    H --> I["QLoRA<br/>fine-tuning"]
+    I --> J["Save LoRA<br/>adapter"]
+
+    F --> K["Fine-tuned<br/>evaluation"]
+    J --> K
+
+    G --> L["Compare<br/>results"]
     K --> L
-    D --> M["Build hazard ID<br/>mapping"]
-    J --> N["Merge adapter <br/>(original FP16 base)"]
-    M --> O["Integrate <br/>agent tools"]
+
+    D --> M["Build hazard<br/>mapping"]
+    J --> N["Merge LoRA<br/>with FP16<br/>base model"]
+
+    M --> O["Integrate<br/>agent tools"]
     N --> O
-    O --> P["Benchmark on official<br/> images"]
-    R --> S["Package code, <br/>metadata"]
-    S --> T["submission.zip"]
+
+    O --> P["Benchmark<br/>official<br/>samples"]
+    P --> Q["Validate<br/>JSON output"]
+    Q --> R["Prepare code<br/>and metadata"]
+    R --> S["Create<br/>submission.zip"]
+    S --> T["Competition<br/>submission"]
 ```
 
 ## 3. Dataset and preparation
